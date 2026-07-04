@@ -1,0 +1,6 @@
+{
+    "rules": {
+        "calmecase": "off",
+        "no-useless-constructor": "off"
+    }
+}

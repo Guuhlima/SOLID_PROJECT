@@ -1,0 +1,15 @@
+﻿{
+  "github.copilot.enable": {
+    "*": false,
+    "plaintext": false,
+    "markdown": false,
+    "scminput": false
+  },
+  "github.copilot.editor.enableAutoCompletions": false,
+  "github.copilot.chat.enabled": false,
+  "github.copilot.chat.edits.enabled": false,
+  "github.copilot.chat.agent.enabled": false,
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "github.copilot.inlineSuggest.enable": false,
+  "chat.commandCenter.enabled": false
+}
