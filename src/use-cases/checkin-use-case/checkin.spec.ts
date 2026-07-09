@@ -3,25 +3,27 @@ import { CheckinUseCase } from "./checkin.usecase";
 import { InMemoryCheckInsRepository } from "@/repositories/in-memory/in-memory-checkins-repository";
 import { InMemoryGymRepository } from "@/repositories/in-memory/in-memory-gyms-repository";
 import { Decimal } from "@prisma/client/runtime/client";
+import { MaxNumberOfCheckInsError } from "../errors/max-number-of-check-ins-error";
+import { MaxDistanceError } from "../errors/max-distance-error";
 
 let checkInsRepository: InMemoryCheckInsRepository
 let gymsRepository: InMemoryGymRepository
 let sut: CheckinUseCase
 
 describe("CheckIn use case", () => {
-    beforeEach(() => {
+    beforeEach(async () => {
         checkInsRepository = new InMemoryCheckInsRepository
         gymsRepository = new InMemoryGymRepository
         sut = new CheckinUseCase(checkInsRepository, gymsRepository)
-
-        gymsRepository.items.push({
+        
+        await gymsRepository.create({
             id: 'gym-01',
             title: 'TypescreeptGym',
             description: 'TypescreeptGym',
-            latitude: new Decimal(0),
-            longitude: new Decimal(0),
+            latitude: -23.5385609,
+            longitude: -46.2203974,
             phone: '',
-        })
+        }) 
 
         vi.useFakeTimers()
     })
@@ -34,8 +36,8 @@ describe("CheckIn use case", () => {
         const { checkIn } = await sut.execute({
             gymId: 'gym-01',
             userId: 'user-01',
-            userLatitude: 0,
-            userLongitude: 0
+            userLatitude: -23.5385609,
+            userLongitude: -46.2203974
         })
 
         expect(checkIn.id).toEqual(expect.any(String))
@@ -47,18 +49,18 @@ describe("CheckIn use case", () => {
         await sut.execute({
             gymId: 'gym-01',
             userId: 'user-01',
-            userLatitude: 0,
-            userLongitude: 0
+            userLatitude: -23.5385609,
+            userLongitude: -46.2203974
         })
 
         await expect(() => 
             sut.execute({
                 gymId: 'gym-01',
                 userId: 'user-01',
-                userLatitude: 0,
-                userLongitude: 0
+                userLatitude: -23.5385609,
+                userLongitude: -46.2203974
             }),
-        ).rejects.toBeInstanceOf(Error)
+        ).rejects.toBeInstanceOf(MaxNumberOfCheckInsError)
     })
 
     it("should be able to check in twice but in different days", async () => {
@@ -67,8 +69,8 @@ describe("CheckIn use case", () => {
         await sut.execute({
             gymId: 'gym-01',
             userId: 'user-01',
-            userLatitude: 0,
-            userLongitude: 0
+            userLatitude: -23.5385609,
+            userLongitude: -46.2203974
         })
 
         vi.setSystemTime(new Date(2026, 5, 21, 8, 0, 0))
@@ -77,8 +79,8 @@ describe("CheckIn use case", () => {
             sut.execute({
                 gymId: 'gym-01',
                 userId: 'user-01',
-                userLatitude: 0,
-                userLongitude: 0
+                userLatitude: -23.5385609,
+                userLongitude: -46.2203974
             })
 
         expect(checkIn.id).toEqual(expect.any(String))
@@ -101,6 +103,6 @@ describe("CheckIn use case", () => {
                 userLatitude: -23.5773723,
                 userLongitude: -46.1317932,
             }),
-        ).rejects.toBeInstanceOf(Error)
+        ).rejects.toBeInstanceOf(MaxDistanceError)
     })
 })

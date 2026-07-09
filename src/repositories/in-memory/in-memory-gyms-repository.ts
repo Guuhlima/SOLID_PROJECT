@@ -1,5 +1,6 @@
-import type { Gym } from "@/generated/prisma/client";
+import { Prisma, type Gym } from "@/generated/prisma/client";
 import type { GymsRepository } from "../gyms-repository"; 
+import { randomUUID } from "crypto";
 
 export class InMemoryGymRepository implements GymsRepository {
   public items: Gym[] = [];
@@ -10,6 +11,21 @@ export class InMemoryGymRepository implements GymsRepository {
     if (!Gym) {
       return null;
     }
+
+    return Gym;
+  }
+
+  async create(data: Prisma.GymCreateInput): Promise<Gym> {
+    const Gym: Gym = {
+      id: data.id ?? randomUUID(),
+      title: data.title,
+      description: data.description ?? null,
+      phone: data.phone ?? null,
+      latitude: new Prisma.Decimal(data.latitude.toString()),
+      longitude: new Prisma.Decimal(data.longitude.toString())
+    };
+
+    this.items.push(Gym);
 
     return Gym;
   }
